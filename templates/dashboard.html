@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather Analysis Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <header>
+    <h1>📊 Weather Analysis Dashboard</h1>
+    <p>Comprehensive weather monitoring results</p>
+  </header>
+
+  <section class="dashboard-section">
+    <div class="dashboard-header">
+      <div class="session-info">
+        <h2>Monitoring Session</h2>
+        <p><strong>Location:</strong> {{ session_data.location }}</p>
+        <p><strong>Started:</strong> {{ session_data.started_at }}</p>
+        <p><strong>Status:</strong> 
+          <span class="status-badge {% if session_data.alert_triggered %}status-alert{% else %}status-normal{% endif %}">
+            {% if session_data.alert_triggered %}Alert Triggered{% else %}Normal{% endif %}
+          </span>
+        </p>
+      </div>
+      <button onclick="window.location.href='/'" class="back-button">← New Session</button>
+    </div>
+
+    {% if session_data.alert %}
+    <div class="alert-banner">
+      <div class="alert-content">
+        <span class="alert-icon">🚨</span>
+        <div>
+          <h3>Cloudburst Alert Activated</h3>
+          <p>{{ session_data.alert }}</p>
+          <small>SMS and voice alerts were sent to registered numbers</small>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-value">{{ session_data.readings_completed }}/5</div>
+        <div class="metric-label">Readings Completed</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">{{ session_data.weather_data | length }}</div>
+        <div class="metric-label">Total Data Points</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value {% if session_data.alert_triggered %}metric-danger{% else %}metric-safe{% endif %}">
+          {% if session_data.alert_triggered %}YES{% else %}NO{% endif %}
+        </div>
+        <div class="metric-label">Alerts Triggered</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">{{ threshold }}mm</div>
+        <div class="metric-label">Alert Threshold</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="dashboard-section">
+    <h2>Weather Data Readings</h2>
+    <div class="table-container">
+      <table class="weather-table">
+        <thead>
+          <tr>
+            <th>Reading #</th>
+            <th>Timestamp</th>
+            <th>Rainfall (mm)</th>
+            <th>Temperature (°C)</th>
+            <th>Humidity (%)</th>
+            <th>Wind Speed (km/h)</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for data in session_data.weather_data %}
+          <tr class="{% if data.rainfall >= threshold %}row-alert{% endif %}">
+            <td>{{ data.reading_number }}</td>
+            <td>{{ data.timestamp }}</td>
+            <td class="{% if data.rainfall >= threshold %}rainfall-alert{% else %}rainfall-normal{% endif %}">
+              {{ data.rainfall }} mm
+              {% if data.rainfall >= threshold %} ⚠️{% endif %}
+            </td>
+            <td>{{ data.temperature }}°C</td>
+            <td>{{ data.humidity }}%</td>
+            <td>{{ data.wind_speed }} km/h</td>
+            <td>
+              <span class="status-indicator {% if data.rainfall >= threshold %}status-alert{% else %}status-normal{% endif %}">
+                {% if data.rainfall >= threshold %}Alert{% else %}Normal{% endif %}
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="dashboard-section">
+    <h2>Rainfall Analysis</h2>
+    <div class="chart-container">
+      <div class="bar-chart">
+        {% for data in session_data.weather_data %}
+        <div class="bar-item">
+          <div class="bar-label">Reading {{ data.reading_number }}</div>
+          <div class="bar-track">
+            <div class="bar-fill {% if data.rainfall >= threshold %}bar-alert{% else %}bar-normal{% endif %}" 
+                 style="height: {{ (data.rainfall / 150) * 100 }}%">
+              <span class="bar-value">{{ data.rainfall }}mm</span>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="threshold-line">
+      <div class="threshold-label">Alert Threshold ({{ threshold }}mm)</div>
+      <div class="threshold-line-visual"></div>
+    </div>
+  </section>
+
+  <script>
+    // Add some interactive features
+    document.addEventListener('DOMContentLoaded', function() {
+      // Animate the progress bars
+      const barFills = document.querySelectorAll('.bar-fill');
+      barFills.forEach(bar => {
+        const height = bar.style.height;
+        bar.style.height = '0%';
+        setTimeout(() => {
+          bar.style.height = height;
+        }, 100);
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather Monitor Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <header>
+    <h1>🌤️ Weather Monitor Dashboard</h1>
+    <p>Real-time cloudburst detection and alert system</p>
+  </header>
+
+  <section id="input-section">
+    <h2>Start Monitoring</h2>
+    <form id="weather-form">
+      <div class="form-group">
+        <label for="location">Location:</label>
+        <input type="text" id="location" name="location" required placeholder="Enter location name" />
+      </div>
+      
+      <div class="form-group">
+        <label for="date">Date:</label>
+        <input type="date" id="date" name="date" required />
+      </div>
+      
+      <div class="form-group">
+        <label for="time">Start Time (24hr):</label>
+        <input type="time" id="time" name="time" required />
+      </div>
+      
+      <button type="submit" id="monitor-btn">
+        <span class="btn-text">Start Monitoring</span>
+        <span class="btn-loading" style="display: none;">
+          <span class="loading-spinner"></span> Starting...
+        </span>
+      </button>
+    </form>
+  </section>
+
+  <section id="monitoring-section" style="display: none;">
+    <h2>Live Monitoring</h2>
+    
+    <div class="monitoring-header">
+      <div class="location-info">
+        <h3 id="current-location"></h3>
+        <p id="monitoring-time"></p>
+      </div>
+      <button id="stop-btn" class="stop-button">Stop Monitoring</button>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="progress-container">
+      <div class="progress-header">
+        <span>Monitoring Progress</span>
+        <span id="progress-text">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <!-- Current Reading -->
+    <div class="current-reading" id="current-reading">
+      <div class="reading-placeholder">
+        <p>Waiting for first reading...</p>
+      </div>
+    </div>
+
+    <!-- Alert Box -->
+    <div id="alert-box" class="alert-box hidden">
+      <div class="alert-header">
+        <span class="alert-icon">⚠️</span>
+        <h3>Cloudburst Alert!</h3>
+      </div>
+      <p id="alert-message"></p>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+      <button id="view-dashboard-btn" class="dashboard-button" disabled>
+        View Detailed Dashboard
+      </button>
+      <button id="new-session-btn" class="secondary-button" style="display: none;">
+        Start New Session
+      </button>
+    </div>
+  </section>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
